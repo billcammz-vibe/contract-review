@@ -9,9 +9,8 @@ Upload a contract (PDF or `.docx`) and get back a structured analysis:
 
 Built with Next.js (App Router) + TypeScript + Tailwind, and the Anthropic API using **tool use for structured output** validated against a Zod schema.
 
-![Contract Review dashboard](docs/screenshot.png)
-
-> _Screenshot placeholder — run the app locally and drop a real screenshot at `docs/screenshot.png`._
+<!-- Add a screenshot of the dashboard here (see docs/README.md for what to capture):
+     ![Contract Review dashboard](docs/screenshot.png) -->
 
 ---
 
@@ -110,11 +109,33 @@ npm run dev       # http://localhost:3000
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | Next / ESLint |
+| `npm test` | Run the unit tests (Vitest) |
 | `npm run samples` | Generate `sample-contracts/*.docx` + `*.pdf` |
 
 ### Test files
 
 Drop any `.pdf` or `.docx` into `sample-contracts/`, or just upload through the UI (nothing needs to be on disk — the API route reads the upload in memory and stores nothing). `npm run samples` generates two contrasting examples; see [`sample-contracts/README.md`](sample-contracts/README.md).
+
+---
+
+## Tests
+
+The deterministic, model-independent logic has a unit-test suite (Vitest) that
+runs with **no API key and no network**:
+
+```bash
+npm test
+```
+
+- `src/lib/__tests__/scorecard.test.ts` — the playbook scoring rule (meets =
+  full credit, deviates = half, missing = none; empty playbook = 100) and the
+  risk-severity tallies.
+- `src/lib/__tests__/export.test.ts` — the JSON and Markdown exporters,
+  including that risks are always ordered high → medium → low.
+
+These cover the parts that must stay correct regardless of what the model
+returns; the model calls themselves are exercised by running the app against
+the generated `sample-contracts/`.
 
 ---
 
